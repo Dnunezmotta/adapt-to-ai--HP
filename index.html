@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HP Retail Peru × AdapttoAI — Automatización de Verificación de Bonos Retail</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Instrument+Serif:ital@0;1&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #050810;
+    --bg2:       #0a0f1e;
+    --bg3:       #0f1628;
+    --blue:      #0096d6;
+    --blue-lt:   #33b5e8;
+    --blue-dim:  rgba(0,150,214,0.12);
+    --blue-bdr:  rgba(0,150,214,0.25);
+    --white:     #f0f4ff;
+    --muted:     #6b7a99;
+    --rule:      rgba(255,255,255,0.07);
+    --red:       #e84545;
+    --green:     #00c48c;
+    --yellow:    #f5a623;
+    --serif:     'Instrument Serif', Georgia, serif;
+    --sans:      'Syne', sans-serif;
+    --mono:      'Syne Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-brand { display: flex; align-items: center; gap: 16px; }
+  .nav-logo-hp { font-family: var(--sans); font-weight: 800; font-size: 18px; color: var(--blue); letter-spacing: -0.03em; }
+  .nav-sep { width: 1px; height: 18px; background: var(--rule); }
+  .nav-logo-adapt { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+  .nav-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); border: 1px solid var(--blue-bdr); padding: 4px 12px; border-radius: 2px; background: var(--blue-dim); }
+
+  section {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 80px 80px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--blue); }
+
+  /* HERO */
+  #hero { background: radial-gradient(ellipse at 20% 50%, rgba(0,150,214,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(0,150,214,0.05) 0%, transparent 50%); }
+
+  .hero-context { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 32px; animation: fadeUp 0.6s ease both; animation-delay: 0.1s; }
+
+  .hero-h1 { font-family: var(--serif); font-size: clamp(40px, 5.5vw, 70px); font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; color: var(--white); max-width: 820px; margin-bottom: 32px; animation: fadeUp 0.6s ease both; animation-delay: 0.2s; }
+  .hero-h1 em { font-style: italic; color: var(--blue-lt); }
+
+  .hero-sub { font-size: 16px; color: var(--muted); max-width: 540px; line-height: 1.7; margin-bottom: 48px; animation: fadeUp 0.6s ease both; animation-delay: 0.35s; }
+
+  .hero-stats { display: flex; gap: 0; border: 1px solid var(--blue-bdr); border-radius: 4px; overflow: hidden; max-width: 680px; background: var(--blue-dim); animation: fadeUp 0.6s ease both; animation-delay: 0.5s; }
+  .hero-stat { flex: 1; padding: 20px 24px; border-right: 1px solid var(--blue-bdr); }
+  .hero-stat:last-child { border-right: none; }
+  .hero-stat-num { font-family: var(--serif); font-size: 30px; font-style: italic; color: var(--blue-lt); line-height: 1; margin-bottom: 4px; }
+  .hero-stat-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* PROBLEMA */
+  #problema { background: var(--bg2); }
+
+  .problema-h2 { font-family: var(--serif); font-size: clamp(30px, 4vw, 52px); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; max-width: 700px; margin-bottom: 52px; }
+  .problema-h2 strong { color: var(--red); font-style: italic; font-weight: 400; }
+
+  .proceso-flow { display: flex; align-items: stretch; gap: 0; margin-bottom: 48px; }
+  .proceso-step { flex: 1; background: var(--bg3); border: 1px solid var(--rule); padding: 24px 20px; position: relative; }
+  .proceso-step::after { content: '→'; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; z-index: 2; }
+  .proceso-step:last-child::after { display: none; }
+  .proceso-step-num { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; }
+  .proceso-step-title { font-weight: 700; font-size: 13px; color: var(--white); margin-bottom: 6px; }
+  .proceso-step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .proceso-step.pain { border-color: rgba(232,69,69,0.4); background: rgba(232,69,69,0.05); }
+  .proceso-step.pain .proceso-step-title { color: var(--red); }
+
+  .costos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .costo-card { background: var(--bg3); border: 1px solid var(--rule); border-radius: 4px; padding: 28px 24px; }
+  .costo-card.critical { border-color: rgba(232,69,69,0.4); background: rgba(232,69,69,0.06); }
+  .costo-icon { font-size: 22px; margin-bottom: 14px; }
+  .costo-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .costo-title { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 8px; line-height: 1.3; }
+  .costo-card.critical .costo-title { color: var(--red); }
+  .costo-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  /* OPORTUNIDAD */
+  #oportunidad { background: radial-gradient(ellipse at 80% 50%, rgba(0,150,214,0.1) 0%, transparent 60%); }
+
+  .oport-h2 { font-family: var(--serif); font-size: clamp(30px, 4vw, 52px); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; max-width: 760px; margin-bottom: 52px; }
+  .oport-h2 em { font-style: italic; color: var(--green); }
+
+  .numbers-hero { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; gap: 0; border: 1px solid var(--blue-bdr); border-radius: 4px; overflow: hidden; margin-bottom: 40px; background: var(--blue-dim); }
+  .numbers-divider { background: var(--blue-bdr); }
+  .number-block { padding: 36px 32px; text-align: center; }
+  .number-big { font-family: var(--serif); font-size: 52px; font-style: italic; line-height: 1; margin-bottom: 8px; }
+  .number-big.blue { color: var(--blue-lt); }
+  .number-big.yellow { color: var(--yellow); }
+  .number-big.green { color: var(--green); }
+  .number-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); line-height: 1.4; }
+
+  .insight-box { background: rgba(0,196,140,0.07); border: 1px solid rgba(0,196,140,0.25); border-radius: 4px; padding: 28px 32px; display: flex; align-items: center; gap: 24px; }
+  .insight-icon { font-size: 28px; flex-shrink: 0; }
+  .insight-text { font-family: var(--serif); font-size: 20px; font-style: italic; color: var(--green); line-height: 1.4; }
+  .insight-text strong { font-style: normal; font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--white); display: block; margin-top: 6px; }
+
+  /* SOLUCIÓN */
+  #solucion { background: var(--bg2); }
+
+  .solucion-h2 { font-family: var(--serif); font-size: clamp(30px, 4vw, 52px); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; max-width: 760px; margin-bottom: 52px; }
+  .solucion-h2 em { font-style: italic; color: var(--blue-lt); }
+
+  .como-funciona { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 40px; }
+  .cf-step { background: var(--bg3); border: 1px solid var(--rule); padding: 28px 20px; }
+  .cf-step-num { font-family: var(--serif); font-size: 40px; font-style: italic; color: rgba(0,150,214,0.2); line-height: 1; margin-bottom: 12px; }
+  .cf-step-title { font-weight: 700; font-size: 13px; color: var(--white); margin-bottom: 8px; }
+  .cf-step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .agent-diagram { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; }
+  .agent-side { display: flex; flex-direction: column; gap: 10px; }
+  .agent-item { background: var(--bg3); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  .agent-item-icon { font-size: 18px; flex-shrink: 0; }
+  .agent-item-text { font-size: 13px; color: var(--white); font-weight: 700; }
+  .agent-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .agent-center { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .agent-arrows { font-size: 20px; color: var(--blue); }
+  .agent-core { background: linear-gradient(135deg, var(--blue) 0%, #0070a0 100%); border-radius: 50%; width: 110px; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 0 40px rgba(0,150,214,0.35); }
+  .agent-core-label { font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+  .agent-core-name { font-family: var(--sans); font-weight: 800; font-size: 13px; color: #fff; line-height: 1.2; }
+
+  /* IMPACTO */
+  #impacto { background: radial-gradient(ellipse at 30% 70%, rgba(0,196,140,0.07) 0%, transparent 60%); }
+
+  .impacto-h2 { font-family: var(--serif); font-size: clamp(30px, 4vw, 52px); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; max-width: 700px; margin-bottom: 52px; }
+  .impacto-h2 em { font-style: italic; color: var(--green); }
+
+  .impacto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 40px; }
+  .impacto-card { background: var(--bg3); border: 1px solid var(--rule); padding: 32px; }
+  .impacto-card.highlight { background: rgba(0,196,140,0.07); border-color: rgba(0,196,140,0.25); }
+  .impacto-card-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .impacto-num { font-family: var(--serif); font-size: 46px; font-style: italic; color: var(--green); line-height: 1; margin-bottom: 8px; }
+  .impacto-desc { font-size: 14px; color: var(--white); font-weight: 700; margin-bottom: 8px; }
+  .impacto-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .versus-table { border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .versus-head { display: grid; grid-template-columns: 2fr 1fr 1fr; background: var(--bg3); border-bottom: 1px solid var(--rule); }
+  .versus-head-cell { padding: 12px 20px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .versus-head-cell.blue { color: var(--blue); }
+  .versus-head-cell.green { color: var(--green); }
+  .versus-row { display: grid; grid-template-columns: 2fr 1fr 1fr; border-bottom: 1px solid var(--rule); background: var(--bg2); }
+  .versus-row:last-child { border-bottom: none; }
+  .versus-row:hover { background: var(--bg3); }
+  .versus-cell { padding: 13px 20px; font-size: 13px; color: var(--muted); border-right: 1px solid var(--rule); display: flex; align-items: center; }
+  .versus-cell:last-child { border-right: none; }
+  .versus-cell.label { color: var(--white); }
+  .versus-bad { color: var(--red); font-weight: 700; }
+  .versus-good { color: var(--green); font-weight: 700; }
+
+  /* PROPUESTA */
+  #propuesta { background: var(--bg2); }
+
+  .propuesta-h2 { font-family: var(--serif); font-size: clamp(30px, 4vw, 52px); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; max-width: 700px; margin-bottom: 52px; }
+  .propuesta-h2 em { font-style: italic; color: var(--blue-lt); }
+
+  .fases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 40px; }
+  .fase-card { background: var(--bg3); border: 1px solid var(--rule); overflow: hidden; }
+  .fase-head { background: var(--blue-dim); border-bottom: 1px solid var(--blue-bdr); padding: 18px 24px; display: flex; align-items: baseline; gap: 12px; }
+  .fase-num { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+  .fase-name { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--white); }
+  .fase-body { padding: 24px; }
+  .fase-duration { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+  .fase-items { list-style: none; }
+  .fase-items li { font-size: 12.5px; color: var(--muted); padding: 5px 0; display: flex; gap: 10px; border-bottom: 1px solid var(--rule); }
+  .fase-items li:last-child { border-bottom: none; }
+  .fase-items li::before { content: '→'; color: var(--blue); flex-shrink: 0; font-family: var(--mono); font-size: 11px; }
+
+  .inversion-box { display: grid; grid-template-columns: 1fr auto; gap: 0; border: 1px solid var(--blue-bdr); border-radius: 4px; overflow: hidden; background: var(--blue-dim); }
+  .inv-left { padding: 32px; }
+  .inv-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+  .inv-title { font-family: var(--serif); font-size: 20px; font-style: italic; color: var(--white); margin-bottom: 20px; }
+  .inv-items { display: flex; flex-direction: column; gap: 0; }
+  .inv-item { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .inv-item:last-child { border-bottom: none; }
+  .inv-item-price { font-family: var(--mono); font-size: 12px; color: var(--white); }
+  .inv-right { background: var(--blue); padding: 32px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 220px; }
+  .inv-total-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
+  .inv-total-price { font-family: var(--serif); font-size: 44px; font-style: italic; color: #fff; line-height: 1; margin-bottom: 10px; }
+  .inv-total-note { font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* CIERRE */
+  #cierre { background: linear-gradient(135deg, var(--bg) 0%, var(--bg3) 100%); text-align: center; align-items: center; }
+  .cierre-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue); margin-bottom: 24px; }
+  .cierre-h2 { font-family: var(--serif); font-size: clamp(36px, 5vw, 64px); font-style: italic; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; color: var(--white); max-width: 680px; margin: 0 auto 24px; }
+  .cierre-sub { font-size: 16px; color: var(--muted); max-width: 480px; margin: 0 auto 48px; line-height: 1.7; }
+  .cierre-cta { display: inline-block; background: var(--blue); color: #fff; font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; padding: 16px 36px; border-radius: 2px; text-decoration: none; }
+  .cierre-footer { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 800px; }
+  .footer-brand { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    section { padding: 100px 28px 60px; }
+    nav { padding: 16px 24px; }
+    .costos-grid { grid-template-columns: 1fr; }
+    .numbers-hero { grid-template-columns: 1fr; }
+    .numbers-divider { display: none; }
+    .agent-diagram { grid-template-columns: 1fr; }
+    .como-funciona { grid-template-columns: 1fr 1fr; }
+    .impacto-grid { grid-template-columns: 1fr; }
+    .fases-grid { grid-template-columns: 1fr; }
+    .inversion-box { grid-template-columns: 1fr; }
+    .proceso-flow { flex-direction: column; gap: 2px; }
+    .proceso-step::after { display: none; }
+    .hero-stats { flex-direction: column; }
+    .hero-stat { border-right: none; border-bottom: 1px solid var(--blue-bdr); }
+    .hero-stat:last-child { border-bottom: none; }
+    .cierre-footer { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <span class="nav-logo-hp">HP Retail Peru</span>
+    <div class="nav-sep"></div>
+    <span class="nav-logo-adapt">AdapttoAI</span>
+  </div>
+  <span class="nav-tag">Confidencial · Perú · 2026</span>
+</nav>
+
+<section id="hero">
+  <div class="hero-context">HP Retail Peru · Vertical Grandes Plataformas · AdapttoAI</div>
+  <h1 class="hero-h1">
+    Cada banner sin verificar<br>
+    es un bono que <em>HP ya pagó</em><br>
+    y no puede reclamar.
+  </h1>
+  <p class="hero-sub">
+    HP Retail Peru necesita crecer 15% en 2026 y 15% en 2027. El tiempo es el activo más escaso. Hay una tarea operativa que hoy consume horas valiosas — y que un agente de IA puede hacer mejor, en minutos, sin error.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">$60M</div>
+      <div class="hero-stat-label">Revenue HP Perú</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">$80K</div>
+      <div class="hero-stat-label">Bonos anuales a retail</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">+15%</div>
+      <div class="hero-stat-label">Meta de crecimiento 2026</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">Manual</div>
+      <div class="hero-stat-label">Frecuencia de validación actual</div>
+    </div>
+  </div>
+</section>
+
+<section id="problema">
+  <div class="section-label">02 — El Problema</div>
+  <h2 class="problema-h2">
+    Un proceso manual en el camino<br>
+    de <strong>$80,000 en bonos.</strong>
+  </h2>
+
+  <div class="proceso-flow">
+    <div class="proceso-step">
+      <div class="proceso-step-num">Paso 1</div>
+      <div class="proceso-step-title">HP otorga el bono</div>
+      <div class="proceso-step-desc">Se acuerda el bono condicionado a que el retailer coloque el banner HP en su web o app.</div>
+    </div>
+    <div class="proceso-step">
+      <div class="proceso-step-num">Paso 2</div>
+      <div class="proceso-step-title">Retailer coloca banner</div>
+      <div class="proceso-step-desc">Falabella, Ripley, Curacao, Hiraoka y otros publican el banner en sus plataformas digitales.</div>
+    </div>
+    <div class="proceso-step pain">
+      <div class="proceso-step-num">Paso 3 ← EL PROBLEMA</div>
+      <div class="proceso-step-title">Verificación manual</div>
+      <div class="proceso-step-desc">Validación manual limitada a 1 vez al día por cada web. Lento, propenso a error y con poca visibilidad.</div>
+    </div>
+    <div class="proceso-step pain">
+      <div class="proceso-step-num">Consecuencia</div>
+      <div class="proceso-step-title">Riesgo invisible</div>
+      <div class="proceso-step-desc">Banner caído no detectado a tiempo. Bono pagado sin contraprestación efectiva por fallas en la red.</div>
+    </div>
+  </div>
+
+  <div class="costos-grid">
+    <div class="costo-card">
+      <div class="costo-icon">⏱</div>
+      <div class="costo-label">Costo de tiempo</div>
+      <div class="costo-title">Horas hombre perdidas en tareas que no generan crecimiento</div>
+      <div class="costo-desc">El equipo HP Retail es de 7 personas para un objetivo de $60M. Cada hora en screenshots es una hora fuera del +15%.</div>
+    </div>
+    <div class="costo-card">
+      <div class="costo-icon">⚠️</div>
+      <div class="costo-label">Costo de error</div>
+      <div class="costo-title">Banners caídos no detectados = bonos pagados sin activación real</div>
+      <div class="costo-desc">Si una plataforma cae tras la validación única diaria, HP paga ese período sin visibilidad ni contraprestación real.</div>
+    </div>
+    <div class="costo-card critical">
+      <div class="costo-icon">💸</div>
+      <div class="costo-label">Costo de oportunidad</div>
+      <div class="costo-title">$80,000 en bonos sin trazabilidad ni control sistemático</div>
+      <div class="costo-desc">Sin sistema, HP no puede demostrar cuántos días estuvo activo cada banner ni exigir compensación por incumplimiento parcial.</div>
+    </div>
+  </div>
+</section>
+
+<section id="oportunidad">
+  <div class="section-label">03 — La Oportunidad</div>
+  <h2 class="oport-h2">
+    $80K en bonos merecen<br>
+    <em>control en tiempo real,</em><br>
+    no screenshots manuales.
+  </h2>
+
+  <div class="numbers-hero">
+    <div class="number-block">
+      <div class="number-big blue">5+</div>
+      <div class="number-label">Retailers a monitorear<br>Falabella, Ripley, Curacao, Hiraoka…</div>
+    </div>
+    <div class="numbers-divider"></div>
+    <div class="number-block">
+      <div class="number-big yellow">Manual</div>
+      <div class="number-label">Estado actual de verificación<br>1 vez al día por web</div>
+    </div>
+    <div class="numbers-divider"></div>
+    <div class="number-block">
+      <div class="number-big green">24/7</div>
+      <div class="number-label">Frecuencia de monitoreo<br>que un agente IA puede ejecutar</div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <div class="insight-icon">💡</div>
+    <div class="insight-text">
+      La persona que hoy toma screenshots podría estar ejecutando actividades que acercan a HP Retail Peru al +15% de crecimiento.
+      <strong>Automatizar la verificación no es ahorro de costo — es liberación de capacidad estratégica.</strong>
+    </div>
+  </div>
+</section>
+
+<section id="solucion">
+  <div class="section-label">04 — La Solución</div>
+  <h2 class="solucion-h2">
+    Un agente IA que verifica<br>
+    <em>cada banner, cada día,</em><br>
+    en cada plataforma.
+  </h2>
+
+  <div class="como-funciona">
+    <div class="cf-step">
+      <div class="cf-step-num">1</div>
+      <div class="cf-step-title">El agente navega</div>
+      <div class="cf-step-desc">Visita automáticamente las URLs de cada retailer según la frecuencia configurada — diaria, por hora, o en tiempo real.</div>
+    </div>
+    <div class="cf-step">
+      <div class="cf-step-num">2</div>
+      <div class="cf-step-title">Detecta y registra</div>
+      <div class="cf-step-desc">Verifica si el banner HP está presente, captura evidencia visual con timestamp, URL y posición en pantalla.</div>
+    </div>
+    <div class="cf-step">
+      <div class="cf-step-num">3</div>
+      <div class="cf-step-title">Alerta inmediata</div>
+      <div class="cf-step-desc">Si el banner no está o fue modificado, el equipo recibe una notificación en tiempo real vía email o WhatsApp.</div>
+    </div>
+    <div class="cf-step">
+      <div class="cf-step-num">4</div>
+      <div class="cf-step-title">Genera reporte</div>
+      <div class="cf-step-desc">Dashboard con historial de cumplimiento por retailer, días activos, capturas archivadas y datos para negociación.</div>
+    </div>
+  </div>
+
+  <div class="agent-diagram">
+    <div class="agent-side">
+      <div class="agent-item">
+        <div class="agent-item-icon">🛍</div>
+        <div>
+          <div class="agent-item-text">Falabella</div>
+          <div class="agent-item-sub">falabella.com.pe</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-item-icon">🛒</div>
+        <div>
+          <div class="agent-item-text">Ripley</div>
+          <div class="agent-item-sub">ripley.com.pe</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-item-icon">🏪</div>
+        <div>
+          <div class="agent-item-text">Curacao</div>
+          <div class="agent-item-sub">lacuracao.pe</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-item-icon">🏬</div>
+        <div>
+          <div class="agent-item-text">Hiraoka + otros</div>
+          <div class="agent-item-sub">hiraoka.com.pe + más</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agent-center">
+      <div class="agent-arrows">→</div>
+      <div class="agent-core">
+        <div class="agent-core-label">Agente IA</div>
+        <div class="agent-core-name">Banner<br>Monitor</div>
+      </div>
+      <div class="agent-arrows">→</div>
+    </div>
+
+    <div class="agent-side">
+      <div class="agent-item">
+        <div class="agent-item-icon">📊</div>
+        <div>
+          <div class="agent-item-text">Dashboard de cumplimiento</div>
+          <div class="agent-item-sub">Historial por retailer y fecha</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-item-icon">🔔</div>
+        <div>
+          <div class="agent-item-text">Alertas instantáneas</div>
+          <div class="agent-item-sub">Email o WhatsApp si el banner cae</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-item-icon">📁</div>
+        <div>
+          <div class="agent-item-text">Evidencia con timestamp</div>
+          <div class="agent-item-sub">Screenshots automáticos archivados</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-item-icon">📋</div>
+        <div>
+          <div class="agent-item-text">Reporte para negociación</div>
+          <div class="agent-item-sub">Datos duros para exigir cumplimiento</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impacto">
+  <div class="section-label">05 — Impacto Esperado</div>
+  <h2 class="impacto-h2">
+    De reacción manual<br>
+    a <em>control total</em> del gasto en bonos.
+  </h2>
+
+  <div class="impacto-grid">
+    <div class="impacto-card highlight">
+      <div class="impacto-card-label">Control financiero</div>
+      <div class="impacto-num">$80K</div>
+      <div class="impacto-desc">Con trazabilidad total y evidencia de cumplimiento</div>
+      <div class="impacto-sub">Cada dólar de bono tiene respaldo. HP Retail puede exigir compensación o ajustar contratos con data concreta.</div>
+    </div>
+    <div class="impacto-card">
+      <div class="impacto-card-label">Capacidad liberada</div>
+      <div class="impacto-num">100%</div>
+      <div class="impacto-desc">De las horas de verificación redirigidas a actividades de growth</div>
+      <div class="impacto-sub">El equipo deja de hacer lo operativo. Se enfoca en lo que mueve el +15%: activaciones, sell-in, desarrollo de cuenta.</div>
+    </div>
+    <div class="impacto-card">
+      <div class="impacto-card-label">Velocidad de respuesta</div>
+      <div class="impacto-num">&lt;1h</div>
+      <div class="impacto-desc">Para detectar un banner caído vs. 24h+ en el proceso manual</div>
+      <div class="impacto-sub">El agente alerta en tiempo real. Antes, un banner podía estar caído casi todo un día tras la validación única matutina.</div>
+    </div>
+    <div class="impacto-card highlight">
+      <div class="impacto-card-label">Poder de negociación</div>
+      <div class="impacto-num">↑</div>
+      <div class="impacto-desc">HP negocia bonos futuros con 12 meses de historial verificado</div>
+      <div class="impacto-sub">Con datos reales por retailer, HP tiene argumentos para exigir más visibilidad o mejores posiciones en campañas clave.</div>
+    </div>
+  </div>
+
+  <div class="versus-table">
+    <div class="versus-head">
+      <div class="versus-head-cell">Dimensión</div>
+      <div class="versus-head-cell blue">Hoy (manual)</div>
+      <div class="versus-head-cell green">Con Agente IA</div>
+    </div>
+    <div class="versus-row">
+      <div class="versus-cell label">Frecuencia de verificación</div>
+      <div class="versus-cell versus-bad">1 vez al día por web</div>
+      <div class="versus-cell versus-good">Diaria / por hora / 24-7</div>
+    </div>
+    <div class="versus-row">
+      <div class="versus-cell label">Detección de banner caído</div>
+      <div class="versus-cell versus-bad">Hasta 24 horas</div>
+      <div class="versus-cell versus-good">Menos de 1 hora</div>
+    </div>
+    <div class="versus-row">
+      <div class="versus-cell label">Evidencia archivada</div>
+      <div class="versus-cell versus-bad">Screenshot manual puntual</div>
+      <div class="versus-cell versus-good">Automática con timestamp</div>
+    </div>
+    <div class="versus-row">
+      <div class="versus-cell label">Reporte de cumplimiento</div>
+      <div class="versus-cell versus-bad">No existe</div>
+      <div class="versus-cell versus-good">Dashboard en tiempo real</div>
+    </div>
+    <div class="versus-row">
+      <div class="versus-cell label">Tiempo del equipo consumido</div>
+      <div class="versus-cell versus-bad">Alto — tareas diarias</div>
+      <div class="versus-cell versus-good">Cero</div>
+    </div>
+    <div class="versus-row">
+      <div class="versus-cell label">Base para negociar bonos</div>
+      <div class="versus-cell versus-bad">Ninguna</div>
+      <div class="versus-cell versus-good">12 meses de historial</div>
+    </div>
+  </div>
+</section>
+
+<section id="propuesta">
+  <div class="section-label">06 — Propuesta de Trabajo</div>
+  <h2 class="propuesta-h2">
+    De discovery a sistema<br>
+    <em>funcionando en 4 semanas.</em>
+  </h2>
+
+  <div class="fases-grid">
+    <div class="fase-card">
+      <div class="fase-head">
+        <span class="fase-num">Fase 1</span>
+        <span class="fase-name">Discovery</span>
+      </div>
+      <div class="fase-body">
+        <div class="fase-duration">⏱ 1 semana</div>
+        <ul class="fase-items">
+          <li>Mapeo de todos los retailers y URLs a monitorear</li>
+          <li>Revisión de acuerdos de bono actuales</li>
+          <li>Definición de criterios de detección del banner</li>
+          <li>Diseño del sistema de alertas y reportes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fase-card">
+      <div class="fase-head">
+        <span class="fase-num">Fase 2</span>
+        <span class="fase-name">Build & Piloto</span>
+      </div>
+      <div class="fase-body">
+        <div class="fase-duration">⏱ 2–3 semanas</div>
+        <ul class="fase-items">
+          <li>Construcción del agente de monitoreo</li>
+          <li>Configuración de alertas (email / WhatsApp)</li>
+          <li>Piloto con 2 retailers para calibrar detección</li>
+          <li>Dashboard de evidencias y cumplimiento</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fase-card">
+      <div class="fase-head">
+        <span class="fase-num">Fase 3</span>
+        <span class="fase-name">Despliegue Total</span>
+      </div>
+      <div class="fase-body">
+        <div class="fase-duration">⏱ 1 semana</div>
+        <ul class="fase-items">
+          <li>Expansión a todos los retailers del acuerdo</li>
+          <li>Entrega del sistema documentado</li>
+          <li>Capacitación al equipo HP Retail Peru</li>
+          <li>30 días de soporte post-despliegue incluido</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="inversion-box">
+    <div class="inv-left">
+      <div class="inv-label">Inversión</div>
+      <div class="inv-title">Agente de Verificación de Banners HP Retail Peru</div>
+      <div class="inv-items">
+        <div class="inv-item">
+          <span>Implementación (Discovery + Build + Despliegue)</span>
+          <span class="inv-item-price">$1,500</span>
+        </div>
+        <div class="inv-item">
+          <span>Mantenimiento y Soporte Mensual</span>
+          <span class="inv-item-price">$500/mes</span>
+        </div>
+      </div>
+    </div>
+    <div class="inv-right">
+      <div class="inv-total-label">Pago Inicial</div>
+      <div class="inv-total-price">$1,500</div>
+      <div class="inv-total-note">USD · Implementación completa<br>Liberación de capacidad operativa<br>Control sobre $80K en bonos</div>
+    </div>
+  </div>
+</section>
+
+<section id="cierre">
+  <div class="cierre-label">AdapttoAI × HP Retail Peru · 2026</div>
+  <h2 class="cierre-h2">
+    El equipo que crece<br>
+    no hace screenshots.
+  </h2>
+  <p class="cierre-sub">
+    HP Retail Peru tiene el objetivo, el presupuesto de bonos y el equipo. Lo que falta es liberar ese equipo de las tareas operativas para que pueda enfocarse en el +15%.
+  </p>
+  <a href="mailto:hello@adapttoai.com" class="cierre-cta">Agendar siguiente paso →</a>
+
+  <div class="cierre-footer">
+    <div class="footer-brand">AdapttoAI · hello@adapttoai.com · Confidencial</div>
+    <div class="footer-brand">HP Retail Peru · Vertical Retail · Abril 2026</div>
+  </div>
+</section>
+
+</body>
+</html>
